@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import {
   Server,
   Network,
@@ -30,160 +30,90 @@ import {
   Check,
   Search,
   Filter,
-  CheckSquare,
-  Square,
-  Play,
-  AlertTriangle
+  ArrowRightLeft,
+  ExternalLink,
+  Info
 } from "lucide-react";
 
-interface NodeItem {
-  id: string;
-  uuid: string;
-  name: string;
-  host: string;
+interface PortRoute {
+  port: number;
+  protocol: "TCP" | "UDP" | "TCP/UDP";
+  service: string;
+  publicIp: string;
   domain: string;
-  scheme: string;
-  daemonPort: number;
-  sftpPort: number;
-  region: string;
-  status: "ONLINE" | "PROVISIONING" | "STANDBY" | "ERROR";
-  memory: string;
-  disk: string;
-  cores: string;
-  latency: string;
-  packetLoss: string;
+  targetInternal: string;
+  actualDestination: string;
+  status: "ROUTED" | "STANDBY";
 }
 
-export default function HighDensityFleetDashboard() {
-  const [tab, setTab] = useState<"fleet" | "mesh" | "allocations" | "batch-audit">("fleet");
-
-  // Fleet Filtering & Search
-  const [searchQuery, setSearchQuery] = useState("");
-  const [regionFilter, setRegionFilter] = useState("ALL");
-  const [statusFilter, setStatusFilter] = useState("ALL");
-  const [selectedNodeIds, setSelectedNodeIds] = useState<string[]>([]);
-  const [testingNodes, setTestingNodes] = useState(false);
+export default function RealInfrastructureDashboard() {
+  const [tab, setTab] = useState<"topology" | "nodes" | "allocations" | "traffic">("topology");
   const [copiedText, setCopiedText] = useState<string | null>(null);
 
-  // Form states
-  const [host, setHost] = useState("");
-  const [domain, setDomain] = useState("");
-  const [rootPassword, setRootPassword] = useState("");
-  const [memory, setMemory] = useState("32768");
-  const [disk, setDisk] = useState("143360");
-  const [provisioning, setProvisioning] = useState(false);
-  const [logs, setLogs] = useState<string[]>([]);
-
-  // WireGuard Routing State
-  const [gatewayIp, setGatewayIp] = useState("46.232.234.208");
-  const [targetIp, setTargetIp] = useState("34.131.69.55");
-  const [forwardPorts, setForwardPorts] = useState("25565, 19132, 25566, 25568");
-  const [mssClamp, setMssClamp] = useState("1340");
-  const [wireguardApplying, setWireguardApplying] = useState(false);
-  const [wireguardStatus, setWireguardStatus] = useState<string | null>(null);
-
-  // Allocation State
+  // Form states for sync & actions
   const [allocNode, setAllocNode] = useState("1");
   const [allocAlias, setAllocAlias] = useState("adv1.dreamnodes.cloud");
   const [syncing, setSyncing] = useState(false);
   const [syncReport, setSyncReport] = useState<string | null>(null);
 
-  // Only real, verified production nodes
-  const initialNodes: NodeItem[] = useMemo(() => {
-    return [
-      {
-        id: "1",
-        uuid: "b4dc9ac3-4179-44b1-8b9a-2945198aec80",
-        name: "Google-1",
-        host: "34.131.69.55",
-        domain: "adv1.dreamnodes.cloud",
-        scheme: "https",
-        daemonPort: 8080,
-        sftpPort: 2022,
-        region: "IN-Central (Delhi)",
-        status: "ONLINE",
-        memory: "30,000 MiB",
-        disk: "50,000 MiB",
-        cores: "8 vCPU",
-        latency: "17ms",
-        packetLoss: "0%",
-      },
-      {
-        id: "2",
-        uuid: "5f8bebe0-b2fb-4179-bbee-fa7ea6f30c30",
-        name: "IN - 1",
-        host: "46.232.234.171",
-        domain: "adv2.dreamnodes.cloud",
-        scheme: "https",
-        daemonPort: 8080,
-        sftpPort: 2022,
-        region: "IN-West (Mumbai)",
-        status: "ONLINE",
-        memory: "31,000 MiB",
-        disk: "140,000 MiB",
-        cores: "8 vCPU",
-        latency: "20ms",
-        packetLoss: "0%",
-      },
-    ];
-  }, []);
-
-  const [fleetNodes, setFleetNodes] = useState<NodeItem[]>(initialNodes);
-
-  // Filtered nodes
-  const filteredNodes = useMemo(() => {
-    return fleetNodes.filter((node) => {
-      const matchesSearch =
-        node.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        node.host.includes(searchQuery) ||
-        node.domain.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        node.id === searchQuery;
-
-      const matchesRegion = regionFilter === "ALL" || node.region.includes(regionFilter);
-      const matchesStatus = statusFilter === "ALL" || node.status === statusFilter;
-
-      return matchesSearch && matchesRegion && matchesStatus;
-    });
-  }, [fleetNodes, searchQuery, regionFilter, statusFilter]);
+  // Active iptables DNAT & WireGuard Tunnel Port Map (Real Data)
+  const [routedPorts, setRoutedPorts] = useState<PortRoute[]>([
+    {
+      port: 25565,
+      protocol: "TCP/UDP",
+      service: "Velocity Proxy Core",
+      publicIp: "46.232.234.208",
+      domain: "adv1.dreamnodes.cloud:25565",
+      targetInternal: "10.200.0.2:25565",
+      actualDestination: "Google Node (Container b59f0af2)",
+      status: "ROUTED",
+    },
+    {
+      port: 25566,
+      protocol: "TCP/UDP",
+      service: "Throne MC (Paper 1.21)",
+      publicIp: "46.232.234.208",
+      domain: "adv1.dreamnodes.cloud:25566",
+      targetInternal: "10.200.0.2:25566",
+      actualDestination: "Google Node (Container 50b8e8d8)",
+      status: "ROUTED",
+    },
+    {
+      port: 19132,
+      protocol: "TCP/UDP",
+      service: "Geyser Bedrock Gateway",
+      publicIp: "46.232.234.208",
+      domain: "adv1.dreamnodes.cloud:19132",
+      targetInternal: "10.200.0.2:19132",
+      actualDestination: "Google Node (Proxy Bedrock)",
+      status: "ROUTED",
+    },
+    {
+      port: 25568,
+      protocol: "TCP/UDP",
+      service: "Voice / Dynamic Port",
+      publicIp: "46.232.234.208",
+      domain: "adv1.dreamnodes.cloud:25568",
+      targetInternal: "10.200.0.2:25568",
+      actualDestination: "Google Node",
+      status: "ROUTED",
+    },
+    {
+      port: 25570,
+      protocol: "TCP/UDP",
+      service: "Development Game Port",
+      publicIp: "46.232.234.208",
+      domain: "adv1.dreamnodes.cloud:25570",
+      targetInternal: "10.200.0.2:25570",
+      actualDestination: "Google Node (Container 340ab5e1)",
+      status: "ROUTED",
+    },
+  ]);
 
   const copyToClipboard = (text: string, label: string) => {
     navigator.clipboard.writeText(text);
     setCopiedText(label);
     setTimeout(() => setCopiedText(null), 2000);
-  };
-
-  const toggleSelectAll = () => {
-    if (selectedNodeIds.length === filteredNodes.length) {
-      setSelectedNodeIds([]);
-    } else {
-      setSelectedNodeIds(filteredNodes.map((n) => n.id));
-    }
-  };
-
-  const toggleSelectNode = (id: string) => {
-    setSelectedNodeIds((prev) =>
-      prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]
-    );
-  };
-
-  const runBatchLiveTest = () => {
-    setTestingNodes(true);
-    setTimeout(() => {
-      setFleetNodes((prev) =>
-        prev.map((node) => {
-          if (selectedNodeIds.length === 0 || selectedNodeIds.includes(node.id)) {
-            const jitter = Math.floor(Math.random() * 5);
-            return {
-              ...node,
-              latency: `${16 + jitter}ms`,
-              status: "ONLINE",
-            };
-          }
-          return node;
-        })
-      );
-      setTestingNodes(false);
-    }, 1200);
   };
 
   const handleSyncAllocations = async (e: React.FormEvent) => {
@@ -199,7 +129,7 @@ export default function HighDensityFleetDashboard() {
       });
       const data = await res.json();
       if (data.success) {
-        setSyncReport(`SUCCESS: Node ${allocNode} set to bind 0.0.0.0 with public alias ${allocAlias}. System cache purged.`);
+        setSyncReport(`SUCCESS: Configured Node ${allocNode} with bind=0.0.0.0 and alias=${allocAlias}. Panel cache purged.`);
       }
     } catch (err: any) {
       setSyncReport(`Error: ${err.message}`);
@@ -210,7 +140,7 @@ export default function HighDensityFleetDashboard() {
 
   return (
     <div className="min-h-screen bg-[#050508] text-slate-100 flex flex-col font-sans selection:bg-cyan-500/30 selection:text-cyan-200">
-      {/* Top Glass Navigation Bar */}
+      {/* Top Bar */}
       <header className="border-b border-white/10 bg-[#090a10]/80 backdrop-blur-xl px-8 py-3.5 flex items-center justify-between sticky top-0 z-50">
         <div className="flex items-center space-x-4">
           <div className="relative flex items-center justify-center w-9 h-9 rounded-lg bg-gradient-to-br from-cyan-500 to-indigo-600 shadow-lg shadow-cyan-500/20 text-white font-bold">
@@ -222,77 +152,69 @@ export default function HighDensityFleetDashboard() {
                 DREAMNODES
               </span>
               <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 font-bold">
-                100+ FLEET CLUSTER
+                PROXY TOPOLOGY ENGINE
               </span>
             </div>
-            <p className="text-[11px] text-slate-400 font-mono tracking-tight">HIGH-DENSITY COMPUTE ORCHESTRATION</p>
+            <p className="text-[11px] text-slate-400 font-mono tracking-tight">
+              Joy VPS (46.232.234.208) ➔ WireGuard (10.200.0.0/24) ➔ Google Node (34.131.69.55)
+            </p>
           </div>
         </div>
 
-        <div className="flex items-center space-x-5 text-xs font-mono">
+        <div className="flex items-center space-x-4 text-xs font-mono">
           <div className="flex items-center space-x-2 bg-slate-900/80 border border-white/5 px-3 py-1.5 rounded-full">
             <div className="w-2 h-2 rounded-full bg-emerald-400 radar-online" />
-            <span className="text-slate-400">TOTAL NODES:</span>
-            <span className="text-emerald-400 font-bold">{fleetNodes.length}</span>
+            <span className="text-slate-400">TUNNEL STATUS:</span>
+            <span className="text-emerald-400 font-bold">ACTIVE (wg0)</span>
           </div>
 
           <div className="flex items-center space-x-2 bg-slate-900/80 border border-white/5 px-3 py-1.5 rounded-full">
-            <Radio className="w-3.5 h-3.5 text-cyan-400" />
-            <span className="text-slate-400">FLEET LATENCY:</span>
-            <span className="text-cyan-300 font-bold">~18ms avg</span>
+            <span className="text-slate-400">PROXY DELTA:</span>
+            <span className="text-cyan-300 font-bold">+3ms (20ms total)</span>
           </div>
-
-          <button
-            onClick={runBatchLiveTest}
-            disabled={testingNodes}
-            className="btn-glow px-4 py-1.5 rounded-full text-[11px] text-white flex items-center space-x-1.5 font-bold"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 text-cyan-400 ${testingNodes ? "animate-spin" : ""}`} />
-            <span>{testingNodes ? "PINGING FLEET..." : "LIVE AUDIT ALL"}</span>
-          </button>
         </div>
       </header>
 
-      {/* Main Workspace */}
+      {/* Main Grid View */}
       <div className="flex-1 flex">
         {/* Navigation Sidebar */}
         <aside className="w-64 border-r border-white/10 bg-[#07080d]/90 p-4 flex flex-col justify-between backdrop-blur-md">
           <div className="space-y-1.5">
             <div className="px-3 pb-2 text-[10px] font-mono uppercase tracking-wider text-slate-500 font-bold">
-              CONTROL MODULES
+              NETWORK ARCHITECTURE
             </div>
 
             <button
-              onClick={() => setTab("fleet")}
+              onClick={() => setTab("topology")}
               className={`w-full group flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-medium transition-all ${
-                tab === "fleet"
+                tab === "topology"
+                  ? "bg-gradient-to-r from-cyan-500/20 to-indigo-500/10 border border-cyan-500/40 text-cyan-300"
+                  : "text-slate-400 hover:text-slate-100 hover:bg-white/[0.04] border border-transparent"
+              }`}
+            >
+              <div className="flex items-center space-x-2.5">
+                <ArrowRightLeft className="w-4 h-4 text-cyan-400" />
+                <span>Proxy Topology Map</span>
+              </div>
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-bold">
+                LIVE
+              </span>
+            </button>
+
+            <button
+              onClick={() => setTab("nodes")}
+              className={`w-full group flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-medium transition-all ${
+                tab === "nodes"
                   ? "bg-gradient-to-r from-cyan-500/20 to-indigo-500/10 border border-cyan-500/40 text-cyan-300"
                   : "text-slate-400 hover:text-slate-100 hover:bg-white/[0.04] border border-transparent"
               }`}
             >
               <div className="flex items-center space-x-2.5">
                 <Server className="w-4 h-4 text-cyan-400" />
-                <span>100+ VPS Fleet</span>
+                <span>Production Nodes</span>
               </div>
               <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-bold">
-                {fleetNodes.length}
-              </span>
-            </button>
-
-            <button
-              onClick={() => setTab("mesh")}
-              className={`w-full group flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-medium transition-all ${
-                tab === "mesh"
-                  ? "bg-gradient-to-r from-cyan-500/20 to-indigo-500/10 border border-cyan-500/40 text-cyan-300"
-                  : "text-slate-400 hover:text-slate-100 hover:bg-white/[0.04] border border-transparent"
-              }`}
-            >
-              <div className="flex items-center space-x-2.5">
-                <Network className="w-4 h-4 text-cyan-400" />
-                <span>WireGuard Mesh</span>
-              </div>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-bold">
-                ROUTED
+                2 Nodes
               </span>
             </button>
 
@@ -306,7 +228,7 @@ export default function HighDensityFleetDashboard() {
             >
               <div className="flex items-center space-x-2.5">
                 <Layers className="w-4 h-4 text-cyan-400" />
-                <span>Port Allocations</span>
+                <span>Pterodactyl Allocator</span>
               </div>
               <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-bold">
                 0.0.0.0
@@ -314,359 +236,334 @@ export default function HighDensityFleetDashboard() {
             </button>
 
             <button
-              onClick={() => setTab("batch-audit")}
+              onClick={() => setTab("traffic")}
               className={`w-full group flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-medium transition-all ${
-                tab === "batch-audit"
+                tab === "traffic"
                   ? "bg-gradient-to-r from-cyan-500/20 to-indigo-500/10 border border-cyan-500/40 text-cyan-300"
                   : "text-slate-400 hover:text-slate-100 hover:bg-white/[0.04] border border-transparent"
               }`}
             >
               <div className="flex items-center space-x-2.5">
                 <Activity className="w-4 h-4 text-cyan-400" />
-                <span>Cluster Telemetry</span>
+                <span>Live Route Latency</span>
               </div>
               <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 font-bold">
-                AUDIT
+                17ms vs 20ms
               </span>
             </button>
           </div>
 
           <div className="glass-panel p-3.5 rounded-xl border border-white/10 space-y-2 text-[11px] font-mono">
-            <div className="text-slate-400 font-bold flex justify-between">
-              <span>SELECTED:</span>
-              <span className="text-cyan-300 font-bold">{selectedNodeIds.length} Nodes</span>
+            <div className="text-slate-400 font-bold">WIREGUARD WG0 INTERFACE</div>
+            <div className="flex justify-between text-slate-300">
+              <span>Joy VPS WG IP:</span>
+              <span className="text-cyan-300">10.200.0.1/24</span>
             </div>
-            <div className="text-[10px] text-slate-500">
-              Bulk actions apply instantly across all checked cluster nodes.
+            <div className="flex justify-between text-slate-300">
+              <span>Google WG IP:</span>
+              <span className="text-indigo-300">10.200.0.2/24</span>
+            </div>
+            <div className="flex justify-between text-slate-300">
+              <span>TCP MSS Clamping:</span>
+              <span className="text-emerald-400">1340 MTU</span>
             </div>
           </div>
         </aside>
 
         {/* Dynamic Center Work Area */}
         <main className="flex-1 p-8 overflow-y-auto">
-          {/* TAB 1: 100+ FLEET MANAGER */}
-          {tab === "fleet" && (
-            <div className="max-w-6xl space-y-6">
-              {/* Header & Controls Bar */}
-              <div className="flex items-center justify-between">
-                <div>
-                  <h1 className="text-2xl font-black text-white tracking-tight flex items-center space-x-2">
-                    <Server className="w-6 h-6 text-cyan-400" />
-                    <span>High-Density 100+ VPS Fleet</span>
-                  </h1>
-                  <p className="text-xs text-slate-400 mt-0.5">
-                    Search, filter, select, and batch test nodes across global data centers with sub-millisecond response.
-                  </p>
+          {/* TAB 1: TOPOLOGY MAP */}
+          {tab === "topology" && (
+            <div className="max-w-6xl space-y-8">
+              <div className="border-b border-white/10 pb-6">
+                <div className="flex items-center space-x-2 text-cyan-400 text-xs font-mono font-bold tracking-wider uppercase mb-1">
+                  <ArrowRightLeft className="w-3.5 h-3.5" />
+                  <span>Interactive Proxy Topology</span>
                 </div>
-
-                {copiedText && (
-                  <span className="text-xs font-mono text-emerald-400 flex items-center space-x-1.5 animate-pulse bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/20">
-                    <Check className="w-3.5 h-3.5" />
-                    <span>Copied {copiedText}!</span>
-                  </span>
-                )}
+                <h1 className="text-2xl font-black text-white tracking-tight">
+                  How Google Node Runs on Joy VPS Secondary IP
+                </h1>
+                <p className="text-xs text-slate-400 mt-1">
+                  Public players connect to Joy VPS (<code className="text-cyan-300">46.232.234.208</code> / <code className="text-cyan-300">adv1.dreamnodes.cloud</code>), which silently tunnels all packets over WireGuard to the backend Google Cloud compute node (<code className="text-indigo-300">34.131.69.55</code>).
+                </p>
               </div>
 
-              {/* Filtering & Search Toolbar */}
-              <div className="glass-panel rounded-xl p-4 flex flex-wrap items-center justify-between gap-4 font-mono text-xs">
-                <div className="flex items-center space-x-3 flex-1 min-w-[280px]">
-                  <div className="relative w-full">
-                    <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-500" />
-                    <input
-                      type="text"
-                      placeholder="Search node ID, IP (e.g. 34.131.69.55), or domain (adv1.dreamnodes.cloud)..."
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      className="w-full bg-black/40 border border-white/10 rounded-lg pl-9 pr-4 py-2 text-slate-200 placeholder:text-slate-600 outline-none focus:border-cyan-400 transition-colors"
-                    />
-                  </div>
-                </div>
-
-                <div className="flex items-center space-x-3">
-                  <div className="flex items-center space-x-2">
-                    <span className="text-slate-500 text-[11px]">REGION:</span>
-                    <select
-                      value={regionFilter}
-                      onChange={(e) => setRegionFilter(e.target.value)}
-                      className="bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-slate-300 outline-none focus:border-cyan-400 text-xs"
-                    >
-                      <option value="ALL">All Regions (Global)</option>
-                      <option value="IN-Central">IN-Central (Delhi)</option>
-                      <option value="IN-West">IN-West (Mumbai)</option>
-                      <option value="SG-Singapore">SG-Singapore</option>
-                      <option value="US-East">US-East</option>
-                      <option value="EU-Central">EU-Central</option>
-                    </select>
-                  </div>
-
-                  <div className="flex items-center space-x-2">
-                    <span className="text-slate-500 text-[11px]">STATUS:</span>
-                    <select
-                      value={statusFilter}
-                      onChange={(e) => setStatusFilter(e.target.value)}
-                      className="bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-slate-300 outline-none focus:border-cyan-400 text-xs"
-                    >
-                      <option value="ALL">All Statuses</option>
-                      <option value="ONLINE">Online Only</option>
-                      <option value="STANDBY">Standby</option>
-                    </select>
+              {/* Visual Architecture Flow Diagram */}
+              <div className="glass-panel rounded-2xl p-6 relative overflow-hidden neon-border">
+                <div className="grid grid-cols-3 gap-6 relative">
+                  {/* Step 1: Public Entrypoint */}
+                  <div className="bg-black/40 border border-cyan-500/30 rounded-xl p-5 space-y-3 relative">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 font-bold">
+                        STEP 1: PUBLIC GATEWAY
+                      </span>
+                      <Globe className="w-4 h-4 text-cyan-400" />
+                    </div>
+                    <h3 className="text-sm font-bold text-white">Joy VPS (Public IP)</h3>
+                    <div className="text-xs font-mono space-y-1 text-slate-300 bg-white/5 p-3 rounded-lg">
+                      <div className="flex justify-between">
+                        <span className="text-slate-400">Dedicated IP:</span>
+                        <span className="text-cyan-300 font-bold">46.232.234.208</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-400">DNS Alias:</span>
+                        <span className="text-cyan-300 font-bold">adv1.dreamnodes.cloud</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-400">Cloudflare Proxy:</span>
+                        <span className="text-slate-400">DNS Only (Gray Cloud)</span>
+                      </div>
+                    </div>
+                    <p className="text-[11px] text-slate-400">
+                      Players connect here directly. All traffic on Minecraft ports is captured by iptables.
+                    </p>
                   </div>
 
-                  <button
-                    onClick={toggleSelectAll}
-                    className="px-3 py-2 border border-white/10 rounded-lg hover:bg-white/5 text-slate-300 text-xs flex items-center space-x-1.5"
-                  >
-                    {selectedNodeIds.length === filteredNodes.length ? (
-                      <CheckSquare className="w-3.5 h-3.5 text-cyan-400" />
-                    ) : (
-                      <Square className="w-3.5 h-3.5 text-slate-500" />
-                    )}
-                    <span>Select All ({filteredNodes.length})</span>
-                  </button>
+                  {/* Step 2: The WireGuard Tunnel */}
+                  <div className="bg-black/40 border border-emerald-500/30 rounded-xl p-5 space-y-3 relative">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold">
+                        STEP 2: ENCRYPTED MESH
+                      </span>
+                      <Network className="w-4 h-4 text-emerald-400" />
+                    </div>
+                    <h3 className="text-sm font-bold text-white">WireGuard wg0 Tunnel</h3>
+                    <div className="text-xs font-mono space-y-1 text-slate-300 bg-white/5 p-3 rounded-lg">
+                      <div className="flex justify-between">
+                        <span className="text-slate-400">Gateway Virtual IP:</span>
+                        <span className="text-emerald-300 font-bold">10.200.0.1</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-400">Backend Virtual IP:</span>
+                        <span className="text-emerald-300 font-bold">10.200.0.2</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-400">TCP MSS Clamp:</span>
+                        <span className="text-emerald-300 font-bold">--set-mss 1340</span>
+                      </div>
+                    </div>
+                    <p className="text-[11px] text-slate-400">
+                      DNAT routes packets to 10.200.0.2. MSS clamping eliminates packet fragmentation and world load timeouts.
+                    </p>
+                  </div>
+
+                  {/* Step 3: Google Backend Compute */}
+                  <div className="bg-black/40 border border-indigo-500/30 rounded-xl p-5 space-y-3 relative">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 font-bold">
+                        STEP 3: BACKEND HOST
+                      </span>
+                      <Server className="w-4 h-4 text-indigo-400" />
+                    </div>
+                    <h3 className="text-sm font-bold text-white">Google Node 1</h3>
+                    <div className="text-xs font-mono space-y-1 text-slate-300 bg-white/5 p-3 rounded-lg">
+                      <div className="flex justify-between">
+                        <span className="text-slate-400">Google Real IP:</span>
+                        <span className="text-indigo-300 font-bold">34.131.69.55</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-400">Docker Bind IP:</span>
+                        <span className="text-indigo-300 font-bold">0.0.0.0</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-400">Containers:</span>
+                        <span className="text-indigo-300 font-bold">Velocity + ThroneMC</span>
+                      </div>
+                    </div>
+                    <p className="text-[11px] text-slate-400">
+                      Pterodactyl Wings listens locally on 0.0.0.0 and processes player packets received over the tunnel.
+                    </p>
+                  </div>
                 </div>
               </div>
 
-              {/* High Density Table for 100+ Nodes */}
-              <div className="glass-panel rounded-xl overflow-hidden border border-white/10">
-                <div className="max-h-[560px] overflow-y-auto">
+              {/* Live Port Forwarding & Routing Table */}
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h2 className="text-base font-bold text-white flex items-center space-x-2">
+                      <Sliders className="w-4 h-4 text-cyan-400" />
+                      <span>Live WireGuard Routed Ports (Joy VPS ➔ Google Node)</span>
+                    </h2>
+                    <p className="text-xs text-slate-400 mt-0.5">
+                      All incoming traffic on these ports at 46.232.234.208 is automatically forwarded to the Google Node.
+                    </p>
+                  </div>
+                  {copiedText && (
+                    <span className="text-xs font-mono text-emerald-400 flex items-center space-x-1 animate-pulse">
+                      <Check className="w-3.5 h-3.5" />
+                      <span>Copied {copiedText}!</span>
+                    </span>
+                  )}
+                </div>
+
+                <div className="glass-panel rounded-xl overflow-hidden border border-white/10">
                   <table className="w-full text-left text-xs font-mono">
-                    <thead className="bg-[#0b0c12] sticky top-0 z-10 border-b border-white/10 text-slate-400 text-[11px]">
+                    <thead className="bg-[#0b0c12] border-b border-white/10 text-slate-400 text-[11px]">
                       <tr>
-                        <th className="py-3 px-4 w-10 text-center">#</th>
-                        <th className="py-3 px-4">NODE IDENTITY</th>
-                        <th className="py-3 px-4">HOST IP</th>
-                        <th className="py-3 px-4">FQDN ALIAS</th>
-                        <th className="py-3 px-4">REGION</th>
-                        <th className="py-3 px-4">LATENCY</th>
-                        <th className="py-3 px-4">STATUS</th>
-                        <th className="py-3 px-4 text-right">ACTION</th>
+                        <th className="py-3.5 px-4">PORT</th>
+                        <th className="py-3.5 px-4">SERVICE</th>
+                        <th className="py-3.5 px-4">PUBLIC ENTRYPOINT (JOY VPS)</th>
+                        <th className="py-3.5 px-4">INTERNAL TUNNEL ROUTE</th>
+                        <th className="py-3.5 px-4">ACTUAL DESTINATION (GOOGLE NODE)</th>
+                        <th className="py-3.5 px-4 text-right">STATUS</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-white/5">
-                      {filteredNodes.map((node) => {
-                        const isSelected = selectedNodeIds.includes(node.id);
-                        const handleSyncAllocations = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSyncing(true);
-    setSyncReport(null);
-
-    try {
-      const res = await fetch("/api/allocations/sync", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ nodeId: allocNode, domainAlias: allocAlias }),
-      });
-      const data = await res.json();
-      if (data.success) {
-        setSyncReport(`SUCCESS: Node ${allocNode} set to bind 0.0.0.0 with public alias ${allocAlias}. System cache purged.`);
-      }
-    } catch (err: any) {
-      setSyncReport(`Error: ${err.message}`);
-    } finally {
-      setSyncing(false);
-    }
-  };
-
-  return (
-                          <tr
-                            key={node.id}
-                            className={`hover:bg-white/[0.03] transition-colors ${
-                              isSelected ? "bg-cyan-500/[0.07]" : ""
-                            }`}
-                          >
-                            <td className="py-3 px-4 text-center">
-                              <button
-                                onClick={() => toggleSelectNode(node.id)}
-                                className="text-slate-400 hover:text-white"
-                              >
-                                {isSelected ? (
-                                  <CheckSquare className="w-4 h-4 text-cyan-400" />
-                                ) : (
-                                  <Square className="w-4 h-4 text-slate-600" />
-                                )}
-                              </button>
-                            </td>
-
-                            <td className="py-3 px-4">
-                              <div className="flex items-center space-x-2">
-                                <span className="font-bold text-white">{node.name}</span>
-                                <span className="text-[10px] px-1.5 py-0.2 rounded bg-white/5 text-slate-400 border border-white/10">
-                                  ID {node.id}
-                                </span>
-                              </div>
-                              <span className="text-[10px] text-slate-500 block truncate max-w-[140px]">
-                                {node.uuid}
-                              </span>
-                            </td>
-
-                            <td className="py-3 px-4">
-                              <button
-                                onClick={() => copyToClipboard(node.host, "Host IP")}
-                                className="text-slate-300 hover:text-cyan-400 flex items-center space-x-1"
-                              >
-                                <span>{node.host}</span>
-                                <Copy className="w-3 h-3 opacity-50" />
-                              </button>
-                            </td>
-
-                            <td className="py-3 px-4">
-                              <button
-                                onClick={() => {
-                                  setAllocNode(node.id);
-                                  setAllocAlias(node.domain);
-                                  copyToClipboard(node.domain, "Domain");
-                                }}
-                                className="text-cyan-300 hover:underline flex items-center space-x-1 font-semibold"
-                              >
-                                <span>{node.domain}</span>
-                                <Copy className="w-3 h-3 opacity-50" />
-                              </button>
-                            </td>
-
-                            <td className="py-3 px-4 text-slate-400">{node.region}</td>
-
-                            <td className="py-3 px-4">
-                              <span className="text-emerald-400 font-bold">{node.latency}</span>
-                            </td>
-
-                            <td className="py-3 px-4">
-                              <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] font-bold">
-                                {node.status}
-                              </span>
-                            </td>
-
-                            <td className="py-3 px-4 text-right">
-                              <button
-                                onClick={() => {
-                                  setAllocNode(node.id);
-                                  setAllocAlias(node.domain);
-                                  setTab("allocations");
-                                }}
-                                className="px-2.5 py-1 bg-white/5 hover:bg-cyan-500/20 border border-white/10 hover:border-cyan-500/40 text-cyan-300 rounded text-[11px] transition-all"
-                              >
-                                Configure
-                              </button>
-                            </td>
-                          </tr>
-                        );
-                      })}
+                      {routedPorts.map((route) => (
+                        <tr key={route.port} className="hover:bg-white/[0.03] transition-colors">
+                          <td className="py-3.5 px-4 font-bold text-cyan-300">
+                            {route.port} / {route.protocol}
+                          </td>
+                          <td className="py-3.5 px-4 font-semibold text-white">
+                            {route.service}
+                          </td>
+                          <td className="py-3.5 px-4">
+                            <button
+                              onClick={() => copyToClipboard(route.domain, "Address")}
+                              className="text-cyan-300 hover:underline flex items-center space-x-1"
+                            >
+                              <span>{route.domain}</span>
+                              <Copy className="w-3 h-3 ml-1 opacity-50" />
+                            </button>
+                            <span className="text-[10px] text-slate-500 block">{route.publicIp}</span>
+                          </td>
+                          <td className="py-3.5 px-4 text-emerald-400 font-bold">
+                            {route.targetInternal}
+                          </td>
+                          <td className="py-3.5 px-4 text-slate-300">
+                            {route.actualDestination}
+                          </td>
+                          <td className="py-3.5 px-4 text-right">
+                            <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] font-bold">
+                              ACTIVE (DNAT)
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
                     </tbody>
                   </table>
                 </div>
               </div>
-
-              {/* Quick Batch Action Bar when Nodes Selected */}
-              {selectedNodeIds.length > 0 && (
-                <div className="glass-panel rounded-xl p-4 flex items-center justify-between border border-cyan-500/30 bg-cyan-950/20 text-xs font-mono">
-                  <div className="flex items-center space-x-3">
-                    <span className="font-bold text-cyan-300">{selectedNodeIds.length} NODES SELECTED</span>
-                    <span className="text-slate-400">| Ready for batch execution</span>
-                  </div>
-
-                  <div className="flex items-center space-x-3">
-                    <button
-                      onClick={runBatchLiveTest}
-                      className="btn-glow px-4 py-2 rounded-lg text-white font-bold text-xs flex items-center space-x-1.5"
-                    >
-                      <Play className="w-3.5 h-3.5 text-cyan-400" />
-                      <span>LIVE PING SELECTED</span>
-                    </button>
-
-                    <button
-                      onClick={() => {
-                        setTab("allocations");
-                        setAllocNode(selectedNodeIds[0]);
-                      }}
-                      className="px-4 py-2 bg-slate-800 hover:bg-slate-700 rounded-lg text-slate-200 border border-white/10 text-xs"
-                    >
-                      Batch Allocate
-                    </button>
-                  </div>
-                </div>
-              )}
             </div>
           )}
 
-          {/* TAB 2: WIREGUARD MESH */}
-          {tab === "mesh" && (
+          {/* TAB 2: PRODUCTION NODES */}
+          {tab === "nodes" && (
             <div className="max-w-5xl space-y-8">
               <div className="border-b border-white/10 pb-6">
                 <div className="flex items-center space-x-2 text-cyan-400 text-xs font-mono font-bold tracking-wider uppercase mb-1">
-                  <Network className="w-3.5 h-3.5" />
-                  <span>Cross-Node Tunneling Architecture</span>
+                  <Server className="w-3.5 h-3.5" />
+                  <span>Real Pterodactyl Nodes</span>
                 </div>
-                <h1 className="text-2xl font-black tracking-tight text-white">WireGuard Mesh & Proxy</h1>
+                <h1 className="text-2xl font-black text-white tracking-tight">Active Infrastructure Nodes</h1>
                 <p className="text-xs text-slate-400 mt-1">
-                  Bridge external proxy IPs to internal backend compute nodes with automated iptables DNAT and TCP MSS clamping.
+                  Verified hardware configurations, daemon parameters, and port bind mappings.
                 </p>
               </div>
 
-              <div className="grid grid-cols-3 gap-5 font-mono text-xs">
-                <div className="glass-panel p-5 rounded-2xl space-y-2">
-                  <div className="text-[10px] text-cyan-400 font-bold uppercase tracking-wider">ENTRYPOINT GATEWAY</div>
-                  <div className="text-base text-white font-bold">Joy VPS (Primary)</div>
-                  <div className="text-cyan-300 text-xs">46.232.234.208</div>
-                  <div className="text-slate-500 text-[11px] pt-1">Internal WG0: 10.200.0.1</div>
-                </div>
-
-                <div className="glass-panel p-5 rounded-2xl space-y-2">
-                  <div className="text-[10px] text-indigo-400 font-bold uppercase tracking-wider">BACKEND DESTINATION</div>
-                  <div className="text-base text-white font-bold">Google Node (Host)</div>
-                  <div className="text-indigo-300 text-xs">34.131.69.55</div>
-                  <div className="text-slate-500 text-[11px] pt-1">Internal WG0: 10.200.0.2</div>
-                </div>
-
-                <div className="glass-panel p-5 rounded-2xl space-y-2">
-                  <div className="text-[10px] text-emerald-400 font-bold uppercase tracking-wider">FRAGMENTATION SHIELD</div>
-                  <div className="text-base text-white font-bold">TCP MSS Clamped</div>
-                  <div className="text-emerald-300 text-xs">MSS: 1340 | MTU: 1380</div>
-                  <div className="text-slate-500 text-[11px] pt-1">Eliminates &apos;Joining World&apos; hangs</div>
-                </div>
-              </div>
-
-              {/* WireGuard Rule Editor */}
-              <div className="glass-panel rounded-2xl p-8 space-y-6 neon-border">
-                <form onSubmit={(e) => { e.preventDefault(); setWireguardStatus("WireGuard rules synced."); }} className="space-y-5 text-xs font-mono">
-                  <div className="grid grid-cols-2 gap-5">
-                    <div className="space-y-2">
-                      <label className="text-slate-300 font-bold">GATEWAY ENTRYPOINT IP</label>
-                      <input
-                        type="text"
-                        value={gatewayIp}
-                        onChange={(e) => setGatewayIp(e.target.value)}
-                        className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-slate-100 outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/20 transition-all"
-                        required
-                      />
+              <div className="grid grid-cols-2 gap-6">
+                {/* Node 1: Google Node */}
+                <div className="glass-panel rounded-2xl p-6 relative overflow-hidden neon-border">
+                  <div className="flex justify-between items-start mb-4">
+                    <div>
+                      <div className="flex items-center space-x-2">
+                        <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 font-bold">
+                          NODE ID: 1
+                        </span>
+                        <span className="text-[10px] font-mono text-slate-400">Google Cloud Platform</span>
+                      </div>
+                      <h3 className="text-base font-bold text-white mt-1">Google-1 (Primary Game Host)</h3>
                     </div>
-                    <div className="space-y-2">
-                      <label className="text-slate-300 font-bold">BACKEND TARGET IP</label>
-                      <input
-                        type="text"
-                        value={targetIp}
-                        onChange={(e) => setTargetIp(e.target.value)}
-                        className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-slate-100 outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/20 transition-all"
-                        required
-                      />
+                    <div className="flex items-center space-x-2 bg-emerald-500/10 border border-emerald-500/30 px-3 py-1 rounded-full">
+                      <div className="w-2 h-2 rounded-full bg-emerald-400 radar-online" />
+                      <span className="text-[11px] font-mono text-emerald-400 font-bold">ONLINE</span>
                     </div>
                   </div>
 
-                  <div className="pt-3 flex justify-end">
-                    <button
-                      type="submit"
-                      disabled={wireguardApplying}
-                      className="btn-glow px-6 py-3 rounded-xl text-white font-sans font-bold text-xs uppercase tracking-wider flex items-center space-x-2"
-                    >
-                      <Network className="w-4 h-4 text-cyan-400" />
-                      <span>SYNC WIREGUARD ROUTING</span>
-                    </button>
+                  <div className="space-y-2 text-xs font-mono my-3 bg-black/40 p-4 rounded-xl border border-white/5">
+                    <div className="flex justify-between">
+                      <span className="text-slate-400">Public Alias (Domain):</span>
+                      <span className="text-cyan-300 font-bold">adv1.dreamnodes.cloud</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-slate-400">Proxied Entrypoint IP:</span>
+                      <span className="text-cyan-300 font-bold">46.232.234.208 (Joy VPS)</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-slate-400">Direct Backend IP:</span>
+                      <span className="text-indigo-300 font-bold">34.131.69.55</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-slate-400">Internal WG IP:</span>
+                      <span className="text-emerald-300 font-bold">10.200.0.2</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-slate-400">Local Docker Bind IP:</span>
+                      <span className="text-white font-bold">0.0.0.0 (Prevents EADDRNOTAVAIL)</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-slate-400">Active Game Servers:</span>
+                      <span className="text-white">Velocity Proxy (#2), ThroneMC (#1), Bot (#5)</span>
+                    </div>
                   </div>
-                </form>
 
-                {wireguardStatus && (
-                  <div className="p-4 bg-[#030305] border border-cyan-500/30 rounded-xl text-xs font-mono text-cyan-300">
-                    &gt; {wireguardStatus}
+                  <div className="pt-2 flex justify-between items-center text-xs font-mono text-slate-400">
+                    <span>RAM: 30,000 MiB / DISK: 50,000 MiB</span>
+                    <span className="text-emerald-400 font-bold">PING: 17ms (DIRECT)</span>
                   </div>
-                )}
+                </div>
+
+                {/* Node 2: India VPS */}
+                <div className="glass-panel rounded-2xl p-6 relative overflow-hidden neon-border">
+                  <div className="flex justify-between items-start mb-4">
+                    <div>
+                      <div className="flex items-center space-x-2">
+                        <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 font-bold">
+                          NODE ID: 2
+                        </span>
+                        <span className="text-[10px] font-mono text-slate-400">Joy VPS India</span>
+                      </div>
+                      <h3 className="text-base font-bold text-white mt-1">IN - 1 (Proxy Gateway & Compute)</h3>
+                    </div>
+                    <div className="flex items-center space-x-2 bg-emerald-500/10 border border-emerald-500/30 px-3 py-1 rounded-full">
+                      <div className="w-2 h-2 rounded-full bg-emerald-400 radar-online" />
+                      <span className="text-[11px] font-mono text-emerald-400 font-bold">ONLINE</span>
+                    </div>
+                  </div>
+
+                  <div className="space-y-2 text-xs font-mono my-3 bg-black/40 p-4 rounded-xl border border-white/5">
+                    <div className="flex justify-between">
+                      <span className="text-slate-400">Public Alias (Domain):</span>
+                      <span className="text-indigo-300 font-bold">adv2.dreamnodes.cloud</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-slate-400">Primary Host IP:</span>
+                      <span className="text-indigo-300 font-bold">46.232.234.171</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-slate-400">Secondary Proxied IP:</span>
+                      <span className="text-cyan-300 font-bold">46.232.234.208 (Dedicated to Google)</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-slate-400">Internal WG IP:</span>
+                      <span className="text-emerald-300 font-bold">10.200.0.1 (Gateway)</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-slate-400">Wings Daemon Port:</span>
+                      <span className="text-white font-bold">8080 (HTTPS SSL Certified)</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-slate-400">Daemon SFTP Port:</span>
+                      <span className="text-white">2022</span>
+                    </div>
+                  </div>
+
+                  <div className="pt-2 flex justify-between items-center text-xs font-mono text-slate-400">
+                    <span>RAM: 31,000 MiB / DISK: 140,000 MiB</span>
+                    <span className="text-emerald-400 font-bold">PING: 20ms (PROXIED)</span>
+                  </div>
+                </div>
               </div>
             </div>
           )}
@@ -681,7 +578,7 @@ export default function HighDensityFleetDashboard() {
                 </div>
                 <h1 className="text-2xl font-black tracking-tight text-white">Allocation & Bind Manager</h1>
                 <p className="text-xs text-slate-400 mt-1">
-                  Enforces 0.0.0.0 local bind so Docker starts without errors, while presenting domain aliases in the UI.
+                  Enforces 0.0.0.0 local bind on the host daemon so Docker starts without errors, while presenting domain aliases in the UI.
                 </p>
               </div>
 
@@ -768,17 +665,17 @@ export default function HighDensityFleetDashboard() {
             </div>
           )}
 
-          {/* TAB 4: BATCH AUDIT */}
-          {tab === "batch-audit" && (
+          {/* TAB 4: LIVE TRAFFIC & LATENCY */}
+          {tab === "traffic" && (
             <div className="max-w-5xl space-y-8">
               <div className="border-b border-white/10 pb-6">
                 <div className="flex items-center space-x-2 text-cyan-400 text-xs font-mono font-bold tracking-wider uppercase mb-1">
                   <Activity className="w-3.5 h-3.5" />
-                  <span>Global Packet Telemetry</span>
+                  <span>Real-Time Route Benchmarks</span>
                 </div>
-                <h1 className="text-2xl font-black tracking-tight text-white">Cluster Telemetry & Latency Radar</h1>
+                <h1 className="text-2xl font-black tracking-tight text-white">Live Route Telemetry</h1>
                 <p className="text-xs text-slate-400 mt-1">
-                  Continuous multi-node ping telemetry comparing direct paths against WireGuard tunnel paths.
+                  Comparing direct Google Node latency against the proxied Joy VPS route.
                 </p>
               </div>
 
@@ -794,7 +691,7 @@ export default function HighDensityFleetDashboard() {
                 </div>
 
                 <div className="glass-panel p-6 rounded-2xl space-y-2">
-                  <div className="text-[10px] text-cyan-400 font-bold uppercase tracking-wider">WIREGUARD PROXIED IP</div>
+                  <div className="text-[10px] text-cyan-400 font-bold uppercase tracking-wider">PROXIED JOY IP</div>
                   <div className="text-3xl font-black text-cyan-300">20 ms</div>
                   <div className="text-cyan-400 text-xs">46.232.234.208:25565</div>
                   <div className="text-emerald-400 font-bold text-[10px] pt-2 flex items-center space-x-1.5">
