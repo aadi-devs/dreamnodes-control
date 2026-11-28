@@ -88,13 +88,13 @@ export default function HighDensityFleetDashboard() {
   const [syncing, setSyncing] = useState(false);
   const [syncReport, setSyncReport] = useState<string | null>(null);
 
-  // Base production nodes + Scalable simulated VPS fleet (100+ nodes ready)
+  // Only real, verified production nodes
   const initialNodes: NodeItem[] = useMemo(() => {
-    const list: NodeItem[] = [
+    return [
       {
         id: "1",
         uuid: "b4dc9ac3-4179-44b1-8b9a-2945198aec80",
-        name: "Google-1 (Core Proxy)",
+        name: "Google-1",
         host: "34.131.69.55",
         domain: "adv1.dreamnodes.cloud",
         scheme: "https",
@@ -111,7 +111,7 @@ export default function HighDensityFleetDashboard() {
       {
         id: "2",
         uuid: "5f8bebe0-b2fb-4179-bbee-fa7ea6f30c30",
-        name: "IN - 1 (Joy VPS Gateway)",
+        name: "IN - 1",
         host: "46.232.234.171",
         domain: "adv2.dreamnodes.cloud",
         scheme: "https",
@@ -126,30 +126,6 @@ export default function HighDensityFleetDashboard() {
         packetLoss: "0%",
       },
     ];
-
-    // Scaffold fleet nodes 3 to 100 for scalable selection & batch operations
-    const regions = ["IN-Central (Delhi)", "IN-West (Mumbai)", "SG-Singapore", "US-East (Virginia)", "EU-Central (Frankfurt)"];
-    for (let i = 3; i <= 100; i++) {
-      const reg = regions[i % regions.length];
-      list.push({
-        id: String(i),
-        uuid: `node-${i.toString().padStart(3, "0")}-fleet-pool-${(i * 739).toString(16)}`,
-        name: `Node ${i} (${reg.split(" ")[0]})`,
-        host: `46.232.${100 + Math.floor(i / 10)}.${(i * 7) % 250 + 1}`,
-        domain: `adv${i}.dreamnodes.cloud`,
-        scheme: "https",
-        daemonPort: 8080,
-        sftpPort: 2022,
-        region: reg,
-        status: i % 15 === 0 ? "STANDBY" : "ONLINE",
-        memory: "32,768 MiB",
-        disk: "150,000 MiB",
-        cores: "8 vCPU",
-        latency: `${18 + (i % 12)}ms`,
-        packetLoss: "0%",
-      });
-    }
-    return list;
   }, []);
 
   const [fleetNodes, setFleetNodes] = useState<NodeItem[]>(initialNodes);
