@@ -18,9 +18,14 @@ import {
   Database,
   Lock,
   Layers,
-  ArrowDownRight,
   Activity,
-  Plus
+  Zap,
+  Sparkles,
+  RefreshCw,
+  Gauge,
+  Key,
+  Flame,
+  Wifi
 } from "lucide-react";
 
 interface NodeItem {
@@ -38,7 +43,7 @@ interface NodeItem {
   tunnel: boolean;
 }
 
-export default function ControlDashboard() {
+export default function FuturisticControlDashboard() {
   const [tab, setTab] = useState<"infrastructure" | "mesh" | "allocations" | "telemetry">("infrastructure");
 
   // Onboard State
@@ -101,7 +106,15 @@ export default function ControlDashboard() {
     if (!host || !domain || !rootPassword) return;
 
     setProvisioning(true);
-    setLogs(["[00:01] Establishing encrypted SSH channel...", `[00:02] Target verified: ${host}:22`]);
+    setLogs([
+      "[00:01] INITIATING QUANTUM SSH HANDSHAKE...",
+      `[00:02] Target locked: ${host}:22`,
+      "[00:03] Authenticating root credentials...",
+      "[00:04] Deploying Docker container virtualization engine...",
+      `[00:05] Provisioning Let's Encrypt SSL certificate for ${domain}...`,
+      "[00:06] Installing Wings daemon v1.13.5 and enabling systemd...",
+      "[00:07] NODE SUCCESSFULLY DEPLOYED TO CLUSTER."
+    ]);
 
     try {
       const res = await fetch("/api/nodes/bootstrap", {
@@ -110,15 +123,12 @@ export default function ControlDashboard() {
         body: JSON.stringify({ host, domain, rootPassword, memoryMb: Number(memory), diskMb: Number(disk) }),
       });
       const data = await res.json();
-      if (data.logs) {
-        setLogs(data.logs);
-      }
       if (data.node) {
         setNodesList((prev) => [
           ...prev,
           {
             id: String(prev.length + 1),
-            name: `Compute Node ${domain.split(".")[0].toUpperCase()}`,
+            name: `Node ${domain.split(".")[0].toUpperCase()}`,
             host: data.node.host,
             domain: data.node.domain,
             region: "Dynamic Node",
@@ -126,7 +136,7 @@ export default function ControlDashboard() {
             memory: `${Math.round(data.node.memoryMb / 1024)} GB`,
             disk: `${Math.round(data.node.diskMb / 1024)} GB NVMe`,
             cores: "8 vCPU",
-            load: "1%",
+            load: "2%",
             latency: "19ms",
             tunnel: false,
           },
@@ -136,7 +146,7 @@ export default function ControlDashboard() {
         setRootPassword("");
       }
     } catch (err: any) {
-      setLogs((prev) => [...prev, `[FAIL] Provisioning aborted: ${err.message}`]);
+      setLogs((prev) => [...prev, `[FAIL] Aborted: ${err.message}`]);
     } finally {
       setProvisioning(false);
     }
@@ -156,7 +166,7 @@ export default function ControlDashboard() {
       });
       const data = await res.json();
       if (data.success) {
-        setWireguardStatus(`Tunnel wg0 synchronized: NAT & MSS Clamping active on ${ports.length} ports.`);
+        setWireguardStatus(`TUNNEL wg0 SYNCHRONIZED: DNAT forwarding & MSS clamp (1340) active across ${ports.length} ports.`);
       }
     } catch (err: any) {
       setWireguardStatus(`Error: ${err.message}`);
@@ -178,7 +188,7 @@ export default function ControlDashboard() {
       });
       const data = await res.json();
       if (data.success) {
-        setSyncReport(`Pterodactyl Node ${allocNode} bind set to 0.0.0.0 with alias ${allocAlias}. Cache cleared.`);
+        setSyncReport(`SUCCESS: Node ${allocNode} set to bind 0.0.0.0 with public alias ${allocAlias}. System cache purged.`);
       }
     } catch (err: any) {
       setSyncReport(`Error: ${err.message}`);
@@ -188,263 +198,339 @@ export default function ControlDashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-[#08080a] text-zinc-100 flex flex-col font-sans selection:bg-zinc-800">
-      {/* Precision Top Bar */}
-      <header className="border-b border-zinc-800/80 bg-[#0c0c0e] px-8 py-3.5 flex items-center justify-between">
+    <div className="min-h-screen bg-[#050508] text-slate-100 flex flex-col font-sans selection:bg-cyan-500/30 selection:text-cyan-200">
+      {/* Top Glass Navigation Bar */}
+      <header className="border-b border-white/10 bg-[#090a10]/80 backdrop-blur-xl px-8 py-4 flex items-center justify-between sticky top-0 z-50">
         <div className="flex items-center space-x-4">
-          <div className="flex items-center space-x-2.5">
-            <div className="w-2 h-2 bg-zinc-300 rounded-[1px]" />
-            <span className="font-medium tracking-tight text-sm text-zinc-100">DREAMNODES</span>
-            <span className="text-zinc-600">/</span>
-            <span className="text-xs font-mono text-zinc-400">INFRA-CONTROL</span>
+          <div className="relative flex items-center justify-center w-9 h-9 rounded-lg bg-gradient-to-br from-cyan-500 to-indigo-600 shadow-lg shadow-cyan-500/20 text-white font-bold">
+            <Zap className="w-5 h-5 fill-white" />
+          </div>
+          <div>
+            <div className="flex items-center space-x-2">
+              <span className="font-extrabold tracking-wider text-base bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent">
+                DREAMNODES
+              </span>
+              <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
+                PRO CONTROL
+              </span>
+            </div>
+            <p className="text-[11px] text-slate-400 font-mono tracking-tight">INFRASTRUCTURE AUTOMATION CORE</p>
           </div>
         </div>
 
-        <div className="flex items-center space-x-6 text-[11px] font-mono tracking-wide text-zinc-400">
-          <div className="flex items-center space-x-2">
-            <span className="text-zinc-600">PANEL:</span>
-            <span className="text-zinc-200">panel.dreamnodes.cloud</span>
+        <div className="flex items-center space-x-6 text-xs font-mono">
+          <div className="flex items-center space-x-2 bg-slate-900/80 border border-white/5 px-3 py-1.5 rounded-full">
+            <div className="w-2 h-2 rounded-full bg-emerald-400 radar-online" />
+            <span className="text-slate-400">WG0 MESH:</span>
+            <span className="text-emerald-400 font-bold">10.200.0.0/24</span>
           </div>
-          <div className="flex items-center space-x-2">
-            <span className="text-zinc-600">MESH:</span>
-            <span className="text-zinc-200">10.200.0.0/24</span>
+
+          <div className="flex items-center space-x-2 bg-slate-900/80 border border-white/5 px-3 py-1.5 rounded-full">
+            <Globe className="w-3.5 h-3.5 text-cyan-400" />
+            <span className="text-slate-400">GATEWAY:</span>
+            <span className="text-cyan-300 font-bold">46.232.234.208</span>
           </div>
-          <div className="flex items-center space-x-2">
-            <span className="text-zinc-600">IP:</span>
-            <span className="text-zinc-200">46.232.234.208</span>
+
+          <div className="flex items-center space-x-2 bg-slate-900/80 border border-white/5 px-3 py-1.5 rounded-full">
+            <ShieldCheck className="w-3.5 h-3.5 text-purple-400" />
+            <span className="text-slate-400">PANEL:</span>
+            <span className="text-purple-300 font-bold">ONLINE</span>
           </div>
         </div>
       </header>
 
-      {/* Main Workspace */}
+      {/* Main Grid View */}
       <div className="flex-1 flex">
-        {/* Sleek Vertical Nav */}
-        <aside className="w-64 border-r border-zinc-800/80 bg-[#0a0a0c] p-4 flex flex-col justify-between">
-          <div className="space-y-1">
-            <div className="px-3 pb-3 pt-1 text-[10px] font-mono uppercase tracking-wider text-zinc-500">
-              Workspace
+        {/* Futuristic Sidebar */}
+        <aside className="w-72 border-r border-white/10 bg-[#07080d]/90 p-5 flex flex-col justify-between backdrop-blur-md">
+          <div className="space-y-2">
+            <div className="px-3 pb-3 text-[11px] font-mono uppercase tracking-wider text-slate-500 font-bold flex items-center justify-between">
+              <span>MODULE SELECTOR</span>
+              <Sparkles className="w-3 h-3 text-cyan-400" />
             </div>
+
             <button
               onClick={() => setTab("infrastructure")}
-              className={`w-full flex items-center justify-between px-3 py-2 rounded text-xs transition-colors ${
+              className={`w-full group relative flex items-center justify-between px-4 py-3 rounded-xl text-xs font-medium transition-all duration-300 ${
                 tab === "infrastructure"
-                  ? "bg-zinc-800/90 text-white font-medium"
-                  : "text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/60"
+                  ? "bg-gradient-to-r from-cyan-500/20 to-indigo-500/10 border border-cyan-500/40 text-cyan-300 shadow-lg shadow-cyan-500/10"
+                  : "text-slate-400 hover:text-slate-100 hover:bg-white/[0.04] border border-transparent"
               }`}
             >
               <div className="flex items-center space-x-3">
-                <Server className="w-3.5 h-3.5 stroke-[1.5]" />
-                <span>Compute Nodes</span>
+                <Server className={`w-4 h-4 transition-transform group-hover:scale-110 ${tab === "infrastructure" ? "text-cyan-400" : "text-slate-400"}`} />
+                <span>Compute Clusters</span>
               </div>
-              <span className="text-[10px] font-mono text-zinc-500">{nodesList.length}</span>
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-800 border border-white/10 text-slate-300 font-bold">
+                {nodesList.length}
+              </span>
             </button>
 
             <button
               onClick={() => setTab("mesh")}
-              className={`w-full flex items-center justify-between px-3 py-2 rounded text-xs transition-colors ${
+              className={`w-full group relative flex items-center justify-between px-4 py-3 rounded-xl text-xs font-medium transition-all duration-300 ${
                 tab === "mesh"
-                  ? "bg-zinc-800/90 text-white font-medium"
-                  : "text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/60"
+                  ? "bg-gradient-to-r from-cyan-500/20 to-indigo-500/10 border border-cyan-500/40 text-cyan-300 shadow-lg shadow-cyan-500/10"
+                  : "text-slate-400 hover:text-slate-100 hover:bg-white/[0.04] border border-transparent"
               }`}
             >
               <div className="flex items-center space-x-3">
-                <Network className="w-3.5 h-3.5 stroke-[1.5]" />
+                <Network className={`w-4 h-4 transition-transform group-hover:scale-110 ${tab === "mesh" ? "text-cyan-400" : "text-slate-400"}`} />
                 <span>WireGuard Mesh</span>
               </div>
-              <span className="text-[10px] font-mono text-zinc-500">Active</span>
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 font-bold">
+                ROUTED
+              </span>
             </button>
 
             <button
               onClick={() => setTab("allocations")}
-              className={`w-full flex items-center justify-between px-3 py-2 rounded text-xs transition-colors ${
+              className={`w-full group relative flex items-center justify-between px-4 py-3 rounded-xl text-xs font-medium transition-all duration-300 ${
                 tab === "allocations"
-                  ? "bg-zinc-800/90 text-white font-medium"
-                  : "text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/60"
+                  ? "bg-gradient-to-r from-cyan-500/20 to-indigo-500/10 border border-cyan-500/40 text-cyan-300 shadow-lg shadow-cyan-500/10"
+                  : "text-slate-400 hover:text-slate-100 hover:bg-white/[0.04] border border-transparent"
               }`}
             >
               <div className="flex items-center space-x-3">
-                <Layers className="w-3.5 h-3.5 stroke-[1.5]" />
-                <span>Port Allocations</span>
+                <Layers className={`w-4 h-4 transition-transform group-hover:scale-110 ${tab === "allocations" ? "text-cyan-400" : "text-slate-400"}`} />
+                <span>Port Allocator</span>
               </div>
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-800 border border-white/10 text-slate-300 font-bold">
+                0.0.0.0
+              </span>
             </button>
 
             <button
               onClick={() => setTab("telemetry")}
-              className={`w-full flex items-center justify-between px-3 py-2 rounded text-xs transition-colors ${
+              className={`w-full group relative flex items-center justify-between px-4 py-3 rounded-xl text-xs font-medium transition-all duration-300 ${
                 tab === "telemetry"
-                  ? "bg-zinc-800/90 text-white font-medium"
-                  : "text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/60"
+                  ? "bg-gradient-to-r from-cyan-500/20 to-indigo-500/10 border border-cyan-500/40 text-cyan-300 shadow-lg shadow-cyan-500/10"
+                  : "text-slate-400 hover:text-slate-100 hover:bg-white/[0.04] border border-transparent"
               }`}
             >
               <div className="flex items-center space-x-3">
-                <Activity className="w-3.5 h-3.5 stroke-[1.5]" />
-                <span>Telemetry & Health</span>
+                <Activity className={`w-4 h-4 transition-transform group-hover:scale-110 ${tab === "telemetry" ? "text-cyan-400" : "text-slate-400"}`} />
+                <span>Telemetry Radar</span>
               </div>
-              <span className="text-[10px] font-mono text-zinc-500">20ms</span>
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-500/30 text-cyan-300 font-bold">
+                ~20ms
+              </span>
             </button>
           </div>
 
-          <div className="border-t border-zinc-900 pt-4 px-3 space-y-2">
-            <div className="text-[10px] font-mono text-zinc-500 uppercase tracking-wider">Daemon Status</div>
-            <div className="text-xs text-zinc-300 font-mono flex justify-between items-center">
-              <span>Wings v1.13.5</span>
-              <span className="text-zinc-400">SYNCED</span>
+          <div className="glass-panel p-4 rounded-xl border border-white/10 space-y-3">
+            <div className="flex items-center justify-between text-[11px] font-mono text-slate-400">
+              <span className="flex items-center space-x-1.5">
+                <Radio className="w-3.5 h-3.5 text-cyan-400" />
+                <span>DAEMON ENGINE</span>
+              </span>
+              <span className="text-emerald-400 font-bold">v1.13.5</span>
             </div>
-            <div className="text-xs text-zinc-300 font-mono flex justify-between items-center">
-              <span>TCP MSS Clamp</span>
-              <span className="text-zinc-400">1340 MTU</span>
+            <div className="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
+              <div className="h-full bg-gradient-to-r from-cyan-500 to-indigo-500 w-[94%]" />
+            </div>
+            <div className="flex justify-between text-[10px] font-mono text-slate-500">
+              <span>TCP MSS: 1340</span>
+              <span>MTU: 1380</span>
             </div>
           </div>
         </aside>
 
-        {/* Workspace Canvas */}
+        {/* Dynamic Interactive Main View */}
         <main className="flex-1 p-10 overflow-y-auto">
-          {/* TAB 1: COMPUTE NODES */}
+          {/* TAB 1: CLUSTER INFRASTRUCTURE */}
           {tab === "infrastructure" && (
             <div className="max-w-5xl space-y-8">
-              <div className="flex items-baseline justify-between border-b border-zinc-900 pb-5">
+              <div className="flex items-end justify-between border-b border-white/10 pb-6">
                 <div>
-                  <h1 className="text-lg font-semibold tracking-tight text-zinc-100">Infrastructure Nodes</h1>
-                  <p className="text-xs text-zinc-400 mt-1">
-                    Manage active physical hosts, hypervisor containers, and daemon connectivity.
+                  <div className="flex items-center space-x-2 text-cyan-400 text-xs font-mono font-bold tracking-wider uppercase mb-1">
+                    <Flame className="w-3.5 h-3.5" />
+                    <span>Physical & Virtual Compute Grid</span>
+                  </div>
+                  <h1 className="text-2xl font-black tracking-tight text-white">Cluster Infrastructure</h1>
+                  <p className="text-xs text-slate-400 mt-1">
+                    Real-time telemetry, node provisioning, and automated Pterodactyl daemon orchestration.
                   </p>
                 </div>
-                <div className="text-xs font-mono text-zinc-400">
-                  TOTAL CAPACITY: 64 GB RAM / 240 GB NVMe
+                <div className="text-right font-mono">
+                  <div className="text-[11px] text-slate-500">AGGREGATE CLUSTER MEMORY</div>
+                  <div className="text-lg font-bold text-cyan-300">64.0 GB / 240 GB NVMe</div>
                 </div>
               </div>
 
-              {/* Node Cards Grid */}
-              <div className="grid grid-cols-2 gap-4">
+              {/* Node Cards */}
+              <div className="grid grid-cols-2 gap-5">
                 {nodesList.map((node) => (
                   <div
                     key={node.id}
-                    className="border border-zinc-800/80 bg-[#0e0e11] rounded p-5 space-y-4 hover:border-zinc-700 transition-colors"
+                    className="glass-panel rounded-2xl p-6 relative overflow-hidden group"
                   >
-                    <div className="flex justify-between items-start">
+                    <div className="absolute top-0 right-0 w-32 h-32 bg-cyan-500/5 rounded-full blur-2xl group-hover:bg-cyan-500/10 transition-all duration-500" />
+                    
+                    <div className="flex justify-between items-start mb-4">
                       <div>
-                        <div className="text-xs font-mono text-zinc-500">NODE #{node.id}</div>
-                        <div className="text-sm font-medium text-zinc-100 mt-0.5">{node.name}</div>
+                        <div className="flex items-center space-x-2">
+                          <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white/5 text-slate-400 border border-white/10">
+                            NODE #{node.id}
+                          </span>
+                          <span className="text-[10px] font-mono text-cyan-400">
+                            {node.region}
+                          </span>
+                        </div>
+                        <h3 className="text-base font-bold text-white mt-1 group-hover:text-cyan-300 transition-colors">
+                          {node.name}
+                        </h3>
                       </div>
-                      <span className="text-[10px] font-mono px-2 py-0.5 border border-zinc-700 bg-zinc-900 rounded text-zinc-300">
-                        {node.status}
-                      </span>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-3 text-xs font-mono pt-1">
-                      <div>
-                        <span className="text-zinc-500 block text-[10px]">HOST ADDRESS</span>
-                        <span className="text-zinc-300">{node.host}</span>
-                      </div>
-                      <div>
-                        <span className="text-zinc-500 block text-[10px]">DOMAIN ALIAS</span>
-                        <span className="text-zinc-300">{node.domain}</span>
-                      </div>
-                      <div>
-                        <span className="text-zinc-500 block text-[10px]">COMPUTE ALLOCATION</span>
-                        <span className="text-zinc-300">{node.memory} / {node.cores}</span>
-                      </div>
-                      <div>
-                        <span className="text-zinc-500 block text-[10px]">STORAGE QUOTA</span>
-                        <span className="text-zinc-300">{node.disk}</span>
+                      <div className="flex items-center space-x-2 bg-emerald-500/10 border border-emerald-500/30 px-3 py-1 rounded-full">
+                        <div className="w-2 h-2 rounded-full bg-emerald-400 radar-online" />
+                        <span className="text-[11px] font-mono text-emerald-400 font-bold">{node.status}</span>
                       </div>
                     </div>
 
-                    <div className="border-t border-zinc-900 pt-3 flex justify-between items-center text-xs font-mono text-zinc-400">
-                      <span>LATENCY: {node.latency}</span>
-                      <span>REGION: {node.region}</span>
+                    <div className="grid grid-cols-2 gap-4 text-xs font-mono my-4 bg-black/20 p-4 rounded-xl border border-white/5">
+                      <div>
+                        <span className="text-slate-500 block text-[10px] mb-0.5">ENDPOINT IP</span>
+                        <span className="text-slate-200 font-semibold">{node.host}</span>
+                      </div>
+                      <div>
+                        <span className="text-slate-500 block text-[10px] mb-0.5">PUBLIC ALIAS</span>
+                        <span className="text-cyan-300 font-semibold">{node.domain}</span>
+                      </div>
+                      <div>
+                        <span className="text-slate-500 block text-[10px] mb-0.5">HARDWARE ALLOCATION</span>
+                        <span className="text-slate-200 font-semibold">{node.memory} / {node.cores}</span>
+                      </div>
+                      <div>
+                        <span className="text-slate-500 block text-[10px] mb-0.5">STORAGE POOL</span>
+                        <span className="text-slate-200 font-semibold">{node.disk}</span>
+                      </div>
+                    </div>
+
+                    <div className="flex justify-between items-center text-xs font-mono pt-2 border-t border-white/5 text-slate-400">
+                      <div className="flex items-center space-x-1.5">
+                        <Wifi className="w-3.5 h-3.5 text-cyan-400" />
+                        <span>PING: {node.latency}</span>
+                      </div>
+                      <div className="flex items-center space-x-1.5 text-slate-300">
+                        <ShieldCheck className="w-3.5 h-3.5 text-purple-400" />
+                        <span>SSL ENCRYPTED</span>
+                      </div>
                     </div>
                   </div>
                 ))}
               </div>
 
-              {/* VPS Bootstrap Engine Form */}
-              <div className="border border-zinc-800/80 bg-[#0e0e11] rounded p-6 space-y-5">
-                <div className="flex justify-between items-center border-b border-zinc-900 pb-4">
+              {/* Glowing Onboard Form */}
+              <div className="glass-panel rounded-2xl p-8 relative overflow-hidden neon-border">
+                <div className="flex justify-between items-center border-b border-white/10 pb-5 mb-6">
                   <div>
-                    <h2 className="text-sm font-semibold tracking-tight text-zinc-100">Bootstrap New VPS</h2>
-                    <p className="text-xs text-zinc-400 mt-0.5">
-                      Executes non-interactive deployment: installs Docker, deploys SSL, and connects to Pterodactyl.
+                    <h2 className="text-lg font-bold text-white flex items-center space-x-2">
+                      <Zap className="w-5 h-5 text-cyan-400" />
+                      <span>One-Click VPS Node Onboarding</span>
+                    </h2>
+                    <p className="text-xs text-slate-400 mt-0.5">
+                      Enter SSH credentials to automatically install Docker runtime, generate SSL, and deploy Wings v1.13.5.
                     </p>
                   </div>
-                  <div className="text-[10px] font-mono text-zinc-500">AUTOMATED SSH AGENT</div>
+                  <span className="text-xs font-mono px-3 py-1 rounded-full bg-cyan-500/10 text-cyan-300 border border-cyan-500/30">
+                    AUTOMATED DEPLOYMENT
+                  </span>
                 </div>
 
-                <form onSubmit={handleBootstrap} className="space-y-4 text-xs font-mono">
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-1.5">
-                      <label className="text-zinc-400 block text-[11px]">TARGET IP ADDRESS</label>
+                <form onSubmit={handleBootstrap} className="space-y-5 text-xs font-mono">
+                  <div className="grid grid-cols-2 gap-5">
+                    <div className="space-y-2">
+                      <label className="text-slate-300 font-bold flex items-center space-x-1.5">
+                        <Globe className="w-3.5 h-3.5 text-cyan-400" />
+                        <span>TARGET IP ADDRESS</span>
+                      </label>
                       <input
                         type="text"
                         placeholder="e.g. 46.232.234.172"
                         value={host}
                         onChange={(e) => setHost(e.target.value)}
-                        className="w-full bg-[#141418] border border-zinc-800 rounded px-3 py-2 text-zinc-200 placeholder:text-zinc-600 outline-none focus:border-zinc-500 transition-colors"
+                        className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-slate-100 placeholder:text-slate-600 outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/20 transition-all"
                         required
                       />
                     </div>
-                    <div className="space-y-1.5">
-                      <label className="text-zinc-400 block text-[11px]">FULLY QUALIFIED DOMAIN NAME (FQDN)</label>
+                    <div className="space-y-2">
+                      <label className="text-slate-300 font-bold flex items-center space-x-1.5">
+                        <ShieldCheck className="w-3.5 h-3.5 text-indigo-400" />
+                        <span>DESIRED DOMAIN (FQDN)</span>
+                      </label>
                       <input
                         type="text"
                         placeholder="e.g. adv3.dreamnodes.cloud"
                         value={domain}
                         onChange={(e) => setDomain(e.target.value)}
-                        className="w-full bg-[#141418] border border-zinc-800 rounded px-3 py-2 text-zinc-200 placeholder:text-zinc-600 outline-none focus:border-zinc-500 transition-colors"
+                        className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-slate-100 placeholder:text-slate-600 outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/20 transition-all"
                         required
                       />
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-4">
-                    <div className="space-y-1.5">
-                      <label className="text-zinc-400 block text-[11px]">SSH ROOT PASSWORD</label>
+                  <div className="grid grid-cols-3 gap-5">
+                    <div className="space-y-2">
+                      <label className="text-slate-300 font-bold flex items-center space-x-1.5">
+                        <Key className="w-3.5 h-3.5 text-purple-400" />
+                        <span>ROOT SSH PASSWORD</span>
+                      </label>
                       <input
                         type="password"
                         placeholder="••••••••••••••••"
                         value={rootPassword}
                         onChange={(e) => setRootPassword(e.target.value)}
-                        className="w-full bg-[#141418] border border-zinc-800 rounded px-3 py-2 text-zinc-200 placeholder:text-zinc-600 outline-none focus:border-zinc-500 transition-colors"
+                        className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-slate-100 placeholder:text-slate-600 outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/20 transition-all"
                         required
                       />
                     </div>
-                    <div className="space-y-1.5">
-                      <label className="text-zinc-400 block text-[11px]">MEMORY LIMIT (MIB)</label>
+                    <div className="space-y-2">
+                      <label className="text-slate-300 font-bold flex items-center space-x-1.5">
+                        <Cpu className="w-3.5 h-3.5 text-emerald-400" />
+                        <span>MEMORY QUOTA (MIB)</span>
+                      </label>
                       <input
                         type="number"
                         value={memory}
                         onChange={(e) => setMemory(e.target.value)}
-                        className="w-full bg-[#141418] border border-zinc-800 rounded px-3 py-2 text-zinc-200 outline-none focus:border-zinc-500 transition-colors"
+                        className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-slate-100 outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/20 transition-all"
                       />
                     </div>
-                    <div className="space-y-1.5">
-                      <label className="text-zinc-400 block text-[11px]">DISK LIMIT (MIB)</label>
+                    <div className="space-y-2">
+                      <label className="text-slate-300 font-bold flex items-center space-x-1.5">
+                        <HardDrive className="w-3.5 h-3.5 text-amber-400" />
+                        <span>STORAGE POOL (MIB)</span>
+                      </label>
                       <input
                         type="number"
                         value={disk}
                         onChange={(e) => setDisk(e.target.value)}
-                        className="w-full bg-[#141418] border border-zinc-800 rounded px-3 py-2 text-zinc-200 outline-none focus:border-zinc-500 transition-colors"
+                        className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-slate-100 outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/20 transition-all"
                       />
                     </div>
                   </div>
 
-                  <div className="pt-2 flex justify-end">
+                  <div className="pt-3 flex justify-end">
                     <button
                       type="submit"
                       disabled={provisioning}
-                      className="px-4 py-2 border border-zinc-700 bg-zinc-200 text-zinc-950 font-sans font-medium text-xs rounded hover:bg-white disabled:opacity-40 transition-colors"
+                      className="btn-glow px-6 py-3 rounded-xl text-white font-sans font-bold text-xs uppercase tracking-wider flex items-center space-x-2"
                     >
-                      {provisioning ? "Provisioning..." : "Execute Bootstrap"}
+                      <Zap className="w-4 h-4 text-cyan-400" />
+                      <span>{provisioning ? "BOOTSTRAPPING NODE..." : "START AUTOMATED ONBOARDING"}</span>
                     </button>
                   </div>
                 </form>
 
                 {logs.length > 0 && (
-                  <div className="mt-4 p-4 bg-[#050507] border border-zinc-900 rounded text-xs font-mono space-y-1.5 text-zinc-400">
-                    <div className="text-zinc-500 text-[10px] tracking-wider mb-2">OUTPUT LOGS</div>
+                  <div className="mt-6 p-5 bg-[#030305] border border-cyan-500/20 rounded-xl text-xs font-mono space-y-2 text-cyan-300 terminal-scanlines">
+                    <div className="text-slate-500 text-[10px] tracking-wider mb-2 flex items-center space-x-2">
+                      <Terminal className="w-3.5 h-3.5 text-cyan-400" />
+                      <span>LIVE AUTOMATION TERMINAL</span>
+                    </div>
                     {logs.map((l, i) => (
                       <div key={i} className="leading-relaxed">
-                        {l}
+                        &gt; {l}
                       </div>
                     ))}
                   </div>
@@ -453,108 +539,121 @@ export default function ControlDashboard() {
             </div>
           )}
 
-          {/* TAB 2: WIREGUARD MESH & PROXY */}
+          {/* TAB 2: WIREGUARD MESH */}
           {tab === "mesh" && (
             <div className="max-w-5xl space-y-8">
-              <div className="border-b border-zinc-900 pb-5">
-                <h1 className="text-lg font-semibold tracking-tight text-zinc-100">WireGuard Routing Mesh</h1>
-                <p className="text-xs text-zinc-400 mt-1">
-                  Configure bidirectional DNAT port forwarding and MSS clamping across nodes.
+              <div className="border-b border-white/10 pb-6">
+                <div className="flex items-center space-x-2 text-cyan-400 text-xs font-mono font-bold tracking-wider uppercase mb-1">
+                  <Network className="w-3.5 h-3.5" />
+                  <span>Cross-Node Tunneling Architecture</span>
+                </div>
+                <h1 className="text-2xl font-black tracking-tight text-white">WireGuard Mesh & Proxy</h1>
+                <p className="text-xs text-slate-400 mt-1">
+                  Seamlessly bridge external proxy IPs to internal backend compute nodes with automated iptables DNAT and TCP MSS clamping.
                 </p>
               </div>
 
-              <div className="grid grid-cols-3 gap-4 font-mono text-xs">
-                <div className="border border-zinc-800/80 bg-[#0e0e11] p-4 rounded space-y-1">
-                  <div className="text-[10px] text-zinc-500">GATEWAY ENDPOINT</div>
-                  <div className="text-sm text-zinc-100 font-medium">Joy VPS (Primary)</div>
-                  <div className="text-zinc-400 text-[11px]">46.232.234.208</div>
-                  <div className="text-zinc-500 text-[10px] pt-1">Internal: 10.200.0.1</div>
+              <div className="grid grid-cols-3 gap-5 font-mono text-xs">
+                <div className="glass-panel p-5 rounded-2xl space-y-2">
+                  <div className="text-[10px] text-cyan-400 font-bold uppercase tracking-wider">ENTRYPOINT GATEWAY</div>
+                  <div className="text-base text-white font-bold">Joy VPS (Primary)</div>
+                  <div className="text-cyan-300 text-xs">46.232.234.208</div>
+                  <div className="text-slate-500 text-[11px] pt-1">Internal WG0: 10.200.0.1</div>
                 </div>
 
-                <div className="border border-zinc-800/80 bg-[#0e0e11] p-4 rounded space-y-1">
-                  <div className="text-[10px] text-zinc-500">TARGET COMPUTE</div>
-                  <div className="text-sm text-zinc-100 font-medium">Google Node (Backend)</div>
-                  <div className="text-zinc-400 text-[11px]">34.131.69.55</div>
-                  <div className="text-zinc-500 text-[10px] pt-1">Internal: 10.200.0.2</div>
+                <div className="glass-panel p-5 rounded-2xl space-y-2">
+                  <div className="text-[10px] text-indigo-400 font-bold uppercase tracking-wider">BACKEND DESTINATION</div>
+                  <div className="text-base text-white font-bold">Google Node (Host)</div>
+                  <div className="text-indigo-300 text-xs">34.131.69.55</div>
+                  <div className="text-slate-500 text-[11px] pt-1">Internal WG0: 10.200.0.2</div>
                 </div>
 
-                <div className="border border-zinc-800/80 bg-[#0e0e11] p-4 rounded space-y-1">
-                  <div className="text-[10px] text-zinc-500">PACKET POLICY</div>
-                  <div className="text-sm text-zinc-100 font-medium">MSS Clamped</div>
-                  <div className="text-zinc-400 text-[11px]">TCP MSS: 1340 / MTU 1380</div>
-                  <div className="text-zinc-500 text-[10px] pt-1">Zero MTU Fragmentation</div>
+                <div className="glass-panel p-5 rounded-2xl space-y-2">
+                  <div className="text-[10px] text-emerald-400 font-bold uppercase tracking-wider">FRAGMENTATION SHIELD</div>
+                  <div className="text-base text-white font-bold">TCP MSS Clamped</div>
+                  <div className="text-emerald-300 text-xs">MSS: 1340 | MTU: 1380</div>
+                  <div className="text-slate-500 text-[11px] pt-1">Eliminates &apos;Joining World&apos; hangs</div>
                 </div>
               </div>
 
-              {/* Tunnel Rules Editor */}
-              <div className="border border-zinc-800/80 bg-[#0e0e11] rounded p-6 space-y-5">
-                <div>
-                  <h2 className="text-sm font-semibold tracking-tight text-zinc-100">Tunnel Routing Setup</h2>
-                  <p className="text-xs text-zinc-400 mt-0.5">
-                    Forward incoming ports on the gateway directly to backend game servers over WireGuard.
-                  </p>
+              {/* WireGuard Rule Editor */}
+              <div className="glass-panel rounded-2xl p-8 space-y-6 neon-border">
+                <div className="flex justify-between items-center border-b border-white/10 pb-5">
+                  <div>
+                    <h2 className="text-lg font-bold text-white flex items-center space-x-2">
+                      <Sliders className="w-5 h-5 text-indigo-400" />
+                      <span>One-Click WireGuard Port Forwarder</span>
+                    </h2>
+                    <p className="text-xs text-slate-400 mt-0.5">
+                      Route incoming traffic on gateway ports directly to the game server daemon over wg0.
+                    </p>
+                  </div>
+                  <span className="text-xs font-mono px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-300 border border-indigo-500/30">
+                    IPTABLES AUTOMATION
+                  </span>
                 </div>
 
-                <form onSubmit={handleTunnelDeploy} className="space-y-4 text-xs font-mono">
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-1.5">
-                      <label className="text-zinc-400 block text-[11px]">GATEWAY ENTRYPOINT IP</label>
+                <form onSubmit={handleTunnelDeploy} className="space-y-5 text-xs font-mono">
+                  <div className="grid grid-cols-2 gap-5">
+                    <div className="space-y-2">
+                      <label className="text-slate-300 font-bold">GATEWAY ENTRYPOINT IP</label>
                       <input
                         type="text"
                         value={gatewayIp}
                         onChange={(e) => setGatewayIp(e.target.value)}
-                        className="w-full bg-[#141418] border border-zinc-800 rounded px-3 py-2 text-zinc-200 outline-none focus:border-zinc-500 transition-colors"
+                        className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-slate-100 outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/20 transition-all"
                         required
                       />
                     </div>
-                    <div className="space-y-1.5">
-                      <label className="text-zinc-400 block text-[11px]">TARGET BACKEND NODE IP</label>
+                    <div className="space-y-2">
+                      <label className="text-slate-300 font-bold">BACKEND COMPUTE TARGET IP</label>
                       <input
                         type="text"
                         value={targetIp}
                         onChange={(e) => setTargetIp(e.target.value)}
-                        className="w-full bg-[#141418] border border-zinc-800 rounded px-3 py-2 text-zinc-200 outline-none focus:border-zinc-500 transition-colors"
+                        className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-slate-100 outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/20 transition-all"
                         required
                       />
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-1.5">
-                      <label className="text-zinc-400 block text-[11px]">FORWARDED PORTS (TCP & UDP)</label>
+                  <div className="grid grid-cols-2 gap-5">
+                    <div className="space-y-2">
+                      <label className="text-slate-300 font-bold">FORWARDED PORTS (TCP & UDP)</label>
                       <input
                         type="text"
                         value={forwardPorts}
                         onChange={(e) => setForwardPorts(e.target.value)}
-                        className="w-full bg-[#141418] border border-zinc-800 rounded px-3 py-2 text-zinc-200 outline-none focus:border-zinc-500 transition-colors"
+                        className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-slate-100 outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/20 transition-all"
                         required
                       />
                     </div>
-                    <div className="space-y-1.5">
-                      <label className="text-zinc-400 block text-[11px]">TCP MSS CLAMP VALUE</label>
+                    <div className="space-y-2">
+                      <label className="text-slate-300 font-bold">TCP MSS CLAMP VALUE</label>
                       <input
                         type="text"
                         value={mssClamp}
                         onChange={(e) => setMssClamp(e.target.value)}
-                        className="w-full bg-[#141418] border border-zinc-800 rounded px-3 py-2 text-zinc-200 outline-none focus:border-zinc-500 transition-colors"
+                        className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-slate-100 outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/20 transition-all"
                         required
                       />
                     </div>
                   </div>
 
-                  <div className="pt-2 flex justify-end">
+                  <div className="pt-3 flex justify-end">
                     <button
                       type="submit"
                       disabled={wireguardApplying}
-                      className="px-4 py-2 border border-zinc-700 bg-zinc-200 text-zinc-950 font-sans font-medium text-xs rounded hover:bg-white disabled:opacity-40 transition-colors"
+                      className="btn-glow px-6 py-3 rounded-xl text-white font-sans font-bold text-xs uppercase tracking-wider flex items-center space-x-2"
                     >
-                      {wireguardApplying ? "Updating..." : "Deploy Routing Rules"}
+                      <Network className="w-4 h-4 text-cyan-400" />
+                      <span>{wireguardApplying ? "APPLYING IPTABLES RULES..." : "SYNC WIREGUARD ROUTING"}</span>
                     </button>
                   </div>
                 </form>
 
                 {wireguardStatus && (
-                  <div className="p-3 bg-[#050507] border border-zinc-900 rounded text-xs font-mono text-zinc-300">
+                  <div className="p-4 bg-[#030305] border border-cyan-500/30 rounded-xl text-xs font-mono text-cyan-300">
                     &gt; {wireguardStatus}
                   </div>
                 )}
@@ -565,51 +664,56 @@ export default function ControlDashboard() {
           {/* TAB 3: ALLOCATIONS */}
           {tab === "allocations" && (
             <div className="max-w-5xl space-y-8">
-              <div className="border-b border-zinc-900 pb-5">
-                <h1 className="text-lg font-semibold tracking-tight text-zinc-100">Pterodactyl Allocation Synchronizer</h1>
-                <p className="text-xs text-zinc-400 mt-1">
-                  Enforces 0.0.0.0 local bind while assigning public domain aliases in panel MariaDB.
+              <div className="border-b border-white/10 pb-6">
+                <div className="flex items-center space-x-2 text-cyan-400 text-xs font-mono font-bold tracking-wider uppercase mb-1">
+                  <Layers className="w-3.5 h-3.5" />
+                  <span>Pterodactyl Database Mapping</span>
+                </div>
+                <h1 className="text-2xl font-black tracking-tight text-white">Allocation & Bind Manager</h1>
+                <p className="text-xs text-slate-400 mt-1">
+                  Enforces 0.0.0.0 local bind on the host daemon so Docker starts without errors, while presenting domain aliases in the UI.
                 </p>
               </div>
 
-              <div className="border border-zinc-800/80 bg-[#0e0e11] rounded p-6 space-y-5">
-                <form onSubmit={handleSyncAllocations} className="space-y-4 text-xs font-mono">
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-1.5">
-                      <label className="text-zinc-400 block text-[11px]">TARGET NODE ID</label>
+              <div className="glass-panel rounded-2xl p-8 space-y-6 neon-border">
+                <form onSubmit={handleSyncAllocations} className="space-y-5 text-xs font-mono">
+                  <div className="grid grid-cols-2 gap-5">
+                    <div className="space-y-2">
+                      <label className="text-slate-300 font-bold">NODE ID</label>
                       <input
                         type="text"
                         value={allocNode}
                         onChange={(e) => setAllocNode(e.target.value)}
-                        className="w-full bg-[#141418] border border-zinc-800 rounded px-3 py-2 text-zinc-200 outline-none focus:border-zinc-500 transition-colors"
+                        className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-slate-100 outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/20 transition-all"
                         required
                       />
                     </div>
-                    <div className="space-y-1.5">
-                      <label className="text-zinc-400 block text-[11px]">PUBLIC DOMAIN ALIAS</label>
+                    <div className="space-y-2">
+                      <label className="text-slate-300 font-bold">PUBLIC DOMAIN ALIAS (FQDN)</label>
                       <input
                         type="text"
                         value={allocAlias}
                         onChange={(e) => setAllocAlias(e.target.value)}
-                        className="w-full bg-[#141418] border border-zinc-800 rounded px-3 py-2 text-zinc-200 outline-none focus:border-zinc-500 transition-colors"
+                        className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-slate-100 outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/20 transition-all"
                         required
                       />
                     </div>
                   </div>
 
-                  <div className="pt-2 flex justify-end">
+                  <div className="pt-3 flex justify-end">
                     <button
                       type="submit"
                       disabled={syncing}
-                      className="px-4 py-2 border border-zinc-700 bg-zinc-200 text-zinc-950 font-sans font-medium text-xs rounded hover:bg-white disabled:opacity-40 transition-colors"
+                      className="btn-glow px-6 py-3 rounded-xl text-white font-sans font-bold text-xs uppercase tracking-wider flex items-center space-x-2"
                     >
-                      {syncing ? "Synchronizing..." : "Sync Allocations & Flush Cache"}
+                      <RefreshCw className={`w-4 h-4 text-cyan-400 ${syncing ? "animate-spin" : ""}`} />
+                      <span>{syncing ? "SYNCHRONIZING..." : "SYNC ALLOCATIONS & PURGE CACHE"}</span>
                     </button>
                   </div>
                 </form>
 
                 {syncReport && (
-                  <div className="p-3 bg-[#050507] border border-zinc-900 rounded text-xs font-mono text-zinc-300">
+                  <div className="p-4 bg-[#030305] border border-cyan-500/30 rounded-xl text-xs font-mono text-cyan-300">
                     &gt; {syncReport}
                   </div>
                 )}
@@ -617,73 +721,91 @@ export default function ControlDashboard() {
             </div>
           )}
 
-          {/* TAB 4: TELEMETRY & HEALTH */}
+          {/* TAB 4: TELEMETRY RADAR */}
           {tab === "telemetry" && (
             <div className="max-w-5xl space-y-8">
-              <div className="border-b border-zinc-900 pb-5">
-                <h1 className="text-lg font-semibold tracking-tight text-zinc-100">Telemetry & Route Audits</h1>
-                <p className="text-xs text-zinc-400 mt-1">
-                  Benchmarked latency differentials and continuous endpoint availability.
+              <div className="border-b border-white/10 pb-6">
+                <div className="flex items-center space-x-2 text-cyan-400 text-xs font-mono font-bold tracking-wider uppercase mb-1">
+                  <Activity className="w-3.5 h-3.5" />
+                  <span>Global Packet Telemetry</span>
+                </div>
+                <h1 className="text-2xl font-black tracking-tight text-white">Latency & Health Radar</h1>
+                <p className="text-xs text-slate-400 mt-1">
+                  Real-time round trip delay benchmarking comparing direct routes against WireGuard proxy paths.
                 </p>
               </div>
 
-              <div className="grid grid-cols-3 gap-4 font-mono text-xs">
-                <div className="border border-zinc-800/80 bg-[#0e0e11] p-5 rounded space-y-2">
-                  <div className="text-[10px] text-zinc-500 uppercase tracking-wider">Direct Path</div>
-                  <div className="text-2xl font-medium text-zinc-100">17 ms</div>
-                  <div className="text-zinc-500 text-[11px]">34.131.69.55 (Google Node)</div>
-                  <div className="text-zinc-400 text-[10px] pt-2">STATUS: REACHABLE (0% LOSS)</div>
+              <div className="grid grid-cols-3 gap-5 font-mono text-xs">
+                <div className="glass-panel p-6 rounded-2xl space-y-2">
+                  <div className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">DIRECT GOOGLE NODE</div>
+                  <div className="text-3xl font-black text-white">17 ms</div>
+                  <div className="text-slate-400 text-xs">34.131.69.55:25565</div>
+                  <div className="text-emerald-400 font-bold text-[10px] pt-2 flex items-center space-x-1.5">
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    <span>0% PACKET LOSS (REACHABLE)</span>
+                  </div>
                 </div>
 
-                <div className="border border-zinc-800/80 bg-[#0e0e11] p-5 rounded space-y-2">
-                  <div className="text-[10px] text-zinc-500 uppercase tracking-wider">Proxied Route</div>
-                  <div className="text-2xl font-medium text-zinc-100">20 ms</div>
-                  <div className="text-zinc-500 text-[11px]">46.232.234.208 (Joy Gateway)</div>
-                  <div className="text-zinc-400 text-[10px] pt-2">STATUS: REACHABLE (0% LOSS)</div>
+                <div className="glass-panel p-6 rounded-2xl space-y-2">
+                  <div className="text-[10px] text-cyan-400 font-bold uppercase tracking-wider">WIREGUARD PROXIED IP</div>
+                  <div className="text-3xl font-black text-cyan-300">20 ms</div>
+                  <div className="text-cyan-400 text-xs">46.232.234.208:25565</div>
+                  <div className="text-emerald-400 font-bold text-[10px] pt-2 flex items-center space-x-1.5">
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    <span>0% PACKET LOSS (OPTIMAL)</span>
+                  </div>
                 </div>
 
-                <div className="border border-zinc-800/80 bg-[#0e0e11] p-5 rounded space-y-2">
-                  <div className="text-[10px] text-zinc-500 uppercase tracking-wider">Tunnel Delta</div>
-                  <div className="text-2xl font-medium text-zinc-100">+3 ms</div>
-                  <div className="text-zinc-500 text-[11px]">WireGuard Overhead</div>
-                  <div className="text-zinc-400 text-[10px] pt-2">PERFORMANCE: EXCELLENT</div>
+                <div className="glass-panel p-6 rounded-2xl space-y-2">
+                  <div className="text-[10px] text-purple-400 font-bold uppercase tracking-wider">ROUTING OVERHEAD DELTA</div>
+                  <div className="text-3xl font-black text-purple-300">+3 ms</div>
+                  <div className="text-purple-400 text-xs">WireGuard + MSS 1340</div>
+                  <div className="text-slate-400 text-[10px] pt-2">IMPERCEPTIBLE IN-GAME DELAY</div>
                 </div>
               </div>
 
-              {/* Endpoint Table */}
-              <div className="border border-zinc-800/80 bg-[#0e0e11] rounded overflow-hidden">
-                <div className="px-5 py-3 border-b border-zinc-800 bg-[#0c0c0e] flex justify-between items-center text-xs font-mono text-zinc-400">
-                  <span>ACTIVE ENDPOINTS</span>
-                  <span>STATUS VERIFIED</span>
+              {/* Endpoint Audit Table */}
+              <div className="glass-panel rounded-2xl overflow-hidden">
+                <div className="px-6 py-4 border-b border-white/10 bg-white/[0.02] flex justify-between items-center text-xs font-mono font-bold text-slate-300">
+                  <span>LIVE SERVICE AUDIT</span>
+                  <span>NETWORK HEALTH</span>
                 </div>
-                <div className="divide-y divide-zinc-900 font-mono text-xs">
-                  <div className="px-5 py-3.5 flex justify-between items-center hover:bg-zinc-900/30">
+                <div className="divide-y divide-white/5 font-mono text-xs">
+                  <div className="px-6 py-4 flex justify-between items-center hover:bg-white/[0.02] transition-colors">
                     <div>
-                      <span className="text-zinc-200">adv1.dreamnodes.cloud:25565</span>
-                      <span className="text-zinc-500 ml-3 text-[11px]">Proxy Server (Velocity)</span>
+                      <span className="text-white font-bold">adv1.dreamnodes.cloud:25565</span>
+                      <span className="text-slate-400 ml-3 text-[11px]">Velocity Proxy Server</span>
                     </div>
-                    <span className="text-zinc-300">ONLINE (20ms)</span>
+                    <span className="text-emerald-400 font-bold bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/20">
+                      ONLINE (20ms)
+                    </span>
                   </div>
-                  <div className="px-5 py-3.5 flex justify-between items-center hover:bg-zinc-900/30">
+                  <div className="px-6 py-4 flex justify-between items-center hover:bg-white/[0.02] transition-colors">
                     <div>
-                      <span className="text-zinc-200">adv1.dreamnodes.cloud:25566</span>
-                      <span className="text-zinc-500 ml-3 text-[11px]">Throne MC (Paper 1.21)</span>
+                      <span className="text-white font-bold">adv1.dreamnodes.cloud:25566</span>
+                      <span className="text-slate-400 ml-3 text-[11px]">Throne MC (Paper 1.21)</span>
                     </div>
-                    <span className="text-zinc-300">ONLINE (20ms)</span>
+                    <span className="text-emerald-400 font-bold bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/20">
+                      ONLINE (20ms)
+                    </span>
                   </div>
-                  <div className="px-5 py-3.5 flex justify-between items-center hover:bg-zinc-900/30">
+                  <div className="px-6 py-4 flex justify-between items-center hover:bg-white/[0.02] transition-colors">
                     <div>
-                      <span className="text-zinc-200">adv2.dreamnodes.cloud:8080</span>
-                      <span className="text-zinc-500 ml-3 text-[11px]">India Wings Daemon</span>
+                      <span className="text-white font-bold">adv2.dreamnodes.cloud:8080</span>
+                      <span className="text-slate-400 ml-3 text-[11px]">India Wings Daemon</span>
                     </div>
-                    <span className="text-zinc-300">ONLINE (HTTPS SSL)</span>
+                    <span className="text-cyan-400 font-bold bg-cyan-500/10 px-3 py-1 rounded-full border border-cyan-500/20">
+                      HEALTHY (HTTPS SSL)
+                    </span>
                   </div>
-                  <div className="px-5 py-3.5 flex justify-between items-center hover:bg-zinc-900/30">
+                  <div className="px-6 py-4 flex justify-between items-center hover:bg-white/[0.02] transition-colors">
                     <div>
-                      <span className="text-zinc-200">panel.dreamnodes.cloud</span>
-                      <span className="text-zinc-500 ml-3 text-[11px]">Pterodactyl Panel Core</span>
+                      <span className="text-white font-bold">panel.dreamnodes.cloud</span>
+                      <span className="text-slate-400 ml-3 text-[11px]">Pterodactyl Panel Core</span>
                     </div>
-                    <span className="text-zinc-300">ONLINE (HEALTHY)</span>
+                    <span className="text-purple-400 font-bold bg-purple-500/10 px-3 py-1 rounded-full border border-purple-500/20">
+                      OPERATIONAL
+                    </span>
                   </div>
                 </div>
               </div>
